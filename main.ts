@@ -56,13 +56,13 @@ const outputDir: string = resolve(
 );
 
 const SCREENSHOT_CAPTIONS: Record<string, string> = {
-  "01-aiming.png":
+  "01-aiming.jpg":
     "Aiming a draw in End 2: top-down sheet, house rings, both teams' stones, aim preview, power/curl meters, hammer badge and score.",
-  "02-sweeping.png":
+  "02-sweeping.jpg":
     "Sweeping a sliding stone: brush and sweeping trail on the ice, friction reduction banner, stones in the house, End 2 score and hammer.",
-  "03-end-scoring.png":
+  "03-end-scoring.jpg":
     "End 3 scoring: counting stones marked +1, end result panel, per-end score table, hammer passing to the AI.",
-  "04-final-hammer.png":
+  "04-final-hammer.jpg":
     "Final end tied 4-4: last hammer stone, crowded house, takeout-weight power meter, sweeping trail from the previous shot.",
 };
 

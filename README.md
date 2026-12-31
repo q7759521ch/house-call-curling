@@ -56,8 +56,8 @@ no server, no dependencies.
 
 | | |
 |---|---|
-| ![Aiming a draw in End 2](screenshots/01-aiming.png) | ![Sweeping a sliding stone](screenshots/02-sweeping.png) |
-| ![End 3 scoring](screenshots/03-end-scoring.png) | ![Final-end hammer stone, tied 4–4](screenshots/04-final-hammer.png) |
+| ![Aiming a draw in End 2](screenshots/01-aiming.jpg) | ![Sweeping a sliding stone](screenshots/02-sweeping.jpg) |
+| ![End 3 scoring](screenshots/03-end-scoring.jpg) | ![Final-end hammer stone, tied 4–4](screenshots/04-final-hammer.jpg) |
 
 Screenshots are real renders of the game (demo states via
 `game/index.html?demo=aim|sweep|score|final&freeze=1`).
