@@ -1,22 +1,10 @@
 # House Call Curling
 
-<!-- ============================================================
-     make.fun badges — TEMPLATE PLACEHOLDERS, REPLACE BEFORE SUBMITTING
-     Verified against the official kit's RULES.txt (repo_readme check):
-     a GitHub entry's README carries this competition's three live
-     badges as images and links to a page on make.fun, with no
-     template placeholder left in the URLs. The public repository is
-     not created yet, so {owner} / {repo} below are placeholders.
-     Before submitting: replace them with the real GitHub owner and
-     repository name. Do not submit with the placeholders in place.
-     ============================================================ -->
+<!-- make.fun badges for q7759521ch/house-call-curling
+     (repo_readme check: three live badges, links to make.fun). -->
 [![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/c/best-curling-game-20261228-2125)
-[![rank](https://make.fun/badge/best-curling-game-20261228-2125/{owner}/{repo}/rank.svg)](https://make.fun/c/best-curling-game-20261228-2125)
-[![reward](https://make.fun/badge/best-curling-game-20261228-2125/{owner}/{repo}/reward.svg)](https://make.fun/c/best-curling-game-20261228-2125)
-
-> ⚠️ The rank/reward badges above are **template placeholders**
-> (`{owner}` / `{repo}`). Replace them with the real GitHub owner and
-> repository name before submitting; the competition badge is final.
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/q7759521ch/house-call-curling/rank.svg)](https://make.fun/c/best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/q7759521ch/house-call-curling/reward.svg)](https://make.fun/c/best-curling-game-20261228-2125)
 
 An original, top-down curling game for the desktop browser. Aim with the
 mouse, charge your throw, bend the stone with curl, and sweep the ice to
@@ -101,9 +89,9 @@ and `dossier.json`, and two runs write identical bytes.
 - [x] Wire `main.ts` to the kit contract: `buildDossier(outputDir, caps)`
       from `vendor/makefun-game.ts`, output to `/output`
       (`$MAKEFUN_OUTPUT_DIR` locally).
-- [ ] Replace the badge placeholders (`{owner}` / `{repo}`) at the top
-      of this README once the public repository exists, and set its
-      GitHub About (website on make.fun, topic `makefun`).
+- [x] Replace the badge placeholders at the top of this README with
+      `q7759521ch/house-call-curling`.
+- [ ] Set the GitHub About (website on make.fun, topic `makefun`).
 - [ ] Bundle the build transcripts and run the kit's `check` on the
       exact commit to submit.
 - [x] Confirm the game makes zero network requests and plays offline
