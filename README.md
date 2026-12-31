@@ -1,18 +1,22 @@
 # House Call Curling
 
 <!-- ============================================================
-     make.fun badge — TEMPLATE PLACEHOLDER, REPLACE BEFORE SUBMITTING
-     The GitHub owner, repository name, and referral code are not
-     known yet, so OWNER / REPO / REFERRAL below are placeholders.
-     Before submitting: replace them with the real values and verify
-     the badge URL pattern against the official make.fun kit/docs.
-     Do not submit with the placeholders still in place.
+     make.fun badges — TEMPLATE PLACEHOLDERS, REPLACE BEFORE SUBMITTING
+     Verified against the official kit's RULES.txt (repo_readme check):
+     a GitHub entry's README carries this competition's three live
+     badges as images and links to a page on make.fun, with no
+     template placeholder left in the URLs. The public repository is
+     not created yet, so {owner} / {repo} below are placeholders.
+     Before submitting: replace them with the real GitHub owner and
+     repository name. Do not submit with the placeholders in place.
      ============================================================ -->
-[![make.fun](https://make.fun/badge/OWNER/REPO?ref=REFERRAL)](https://make.fun/OWNER/REPO?ref=REFERRAL)
+[![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/c/best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/{owner}/{repo}/rank.svg)](https://make.fun/c/best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/{owner}/{repo}/reward.svg)](https://make.fun/c/best-curling-game-20261228-2125)
 
-> ⚠️ Badge above is a **template placeholder** (`OWNER` / `REPO` / `REFERRAL`).
-> Replace it with the real owner, repository, and referral values — and
-> confirm the exact badge URL format from the make.fun kit — before submitting.
+> ⚠️ The rank/reward badges above are **template placeholders**
+> (`{owner}` / `{repo}`). Replace them with the real GitHub owner and
+> repository name before submitting; the competition badge is final.
 
 An original, top-down curling game for the desktop browser. Aim with the
 mouse, charge your throw, bend the stone with curl, and sweep the ice to
@@ -67,7 +71,8 @@ Screenshots are real renders of the game (demo states via
 ```
 main.ts                  Node 22 entry point (grader runs this)
 vendor/
-  makefun-game.ts        NOT YET PRESENT — see "Submission checklist"
+  makefun-game.ts        vendored make.fun library, copied byte for byte
+                         from the official kit — do not edit
 game/
   index.html             the whole game: static, offline, file://-safe
 screenshots/             4 real gameplay renders (1280×720)
@@ -78,30 +83,31 @@ README.md                this file
 ## Build / package
 
 ```sh
-node main.ts
+MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-Copies `game/` and `screenshots/` (plus `README.md` / `LICENSE`) into
-`$MAKEFUN_OUTPUT_DIR` — or `./out/` when that variable is unset — and
-writes a `dossier.json` (title, description, how-to-play, features,
-controls, screenshot list) alongside them.
-
-`main.ts` intentionally does **not** import `vendor/makefun-game.ts`, so
-local packaging works before the kit file exists; it records the vendor
-status (`pending` / `present`) inside `dossier.json` instead.
+Copies `game/` and `screenshots/` into `$MAKEFUN_OUTPUT_DIR` — `/output`
+when that variable is unset, which is where the grader reads — and
+writes `dossier.json` alongside them with `buildDossier` from
+`vendor/makefun-game.ts` under this competition's gate caps (dossier
+text ≤ 160 KiB, ≤ 4 screenshots of ≤ 256 KiB each, `game/` ≤ 993
+entries / 48 MiB). The output holds exactly `game/`, `screenshots/`
+and `dossier.json`, and two runs write identical bytes.
 
 ## Submission checklist (make.fun)
 
-- [ ] Copy `vendor/makefun-game.ts` **verbatim** from the official
-      make.fun kit (do not hand-write a substitute).
-- [ ] Adjust `buildDossier()` in `main.ts` to the kit's actual contract
-      (function names, required fields, output layout) and wire in the
-      kit entry point as the kit requires.
-- [ ] Replace the badge placeholders (`OWNER` / `REPO` / `REFERRAL`) at
-      the top of this README and verify the badge URL pattern.
-- [ ] Re-run `node main.ts` and confirm the output directory contents.
-- [ ] Confirm the game still makes zero network requests and plays
-      offline from `file://`.
+- [x] Copy `vendor/makefun-game.ts` **verbatim** from the official
+      make.fun kit (sha256 verified against the kit's public metadata).
+- [x] Wire `main.ts` to the kit contract: `buildDossier(outputDir, caps)`
+      from `vendor/makefun-game.ts`, output to `/output`
+      (`$MAKEFUN_OUTPUT_DIR` locally).
+- [ ] Replace the badge placeholders (`{owner}` / `{repo}`) at the top
+      of this README once the public repository exists, and set its
+      GitHub About (website on make.fun, topic `makefun`).
+- [ ] Bundle the build transcripts and run the kit's `check` on the
+      exact commit to submit.
+- [x] Confirm the game makes zero network requests and plays offline
+      from `file://`.
 
 ## License
 

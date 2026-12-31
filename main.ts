@@ -1,156 +1,58 @@
-// House Call Curling — local build / packaging entry point.
+// House Call Curling — hand-in program for make.fun's curling bounty
+// (best-curling-game-20261228-2125).
 //
-// Run with Node 22+ (type stripping):   node main.ts
+// The game itself is game/index.html: one static file, top-down curling
+// against an AI over four ends, played with mouse and keyboard, no network
+// requests and no external assets. This program only packages it.
 //
-// What it does:
-//   1. Copies game/ and screenshots/ into the output directory
-//      ($MAKEFUN_OUTPUT_DIR, or ./out when the variable is unset).
-//   2. Writes dossier.json describing the game next to the copies.
+// Run with Node 22.18+ (type stripping, standard library only):
+//   node main.ts
+// It copies game/ and screenshots/ from beside this file into the output
+// directory and writes dossier.json there with the vendored make.fun
+// library (vendor/makefun-game.ts, copied unchanged from the official
+// kit). The grader's output directory is /output; outside the grader,
+// MAKEFUN_OUTPUT_DIR stands in for it:
+//   MAKEFUN_OUTPUT_DIR=out node main.ts
 //
-// NOTE ON THE make.fun KIT (read before submitting):
-//   This file deliberately does NOT import vendor/makefun-game.ts — that
-//   file must be copied verbatim from the official make.fun kit, and it is
-//   not present in this local preparation. Once vendor/makefun-game.ts is
-//   in place, adjust buildDossier() below to the kit's actual contract
-//   (function names, required fields, and output layout) and wire the
-//   kit's entry point in place of / alongside this local packaging logic.
-//   Until then this script only records the vendor status in the dossier
-//   ("pending") so local runs never fail on a missing import.
+// The output holds exactly game/, screenshots/ and dossier.json. Two runs
+// over the same repository write the same bytes: the copies are verbatim
+// and buildDossier is a pure function of the copied files.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
-interface ScreenshotEntry {
-  file: string;
-  caption: string;
-}
-
-interface Dossier {
-  title: string;
-  slug: string;
-  description: string;
-  how_to_play: string[];
-  features: string[];
-  controls: Record<string, string>;
-  entry: string;
-  screenshots: ScreenshotEntry[];
-  offline: boolean;
-  network_requests: boolean;
-  external_assets: boolean;
-  license: string;
-  vendor: {
-    path: string;
-    present: boolean;
-    status: "present" | "pending";
-    note: string;
-  };
-}
+import { buildDossier, DossierError } from "./vendor/makefun-game.ts";
+import type { DossierCaps } from "./vendor/makefun-game.ts";
 
 const rootDir: string = dirname(fileURLToPath(import.meta.url));
-const gameDir: string = join(rootDir, "game");
-const screenshotsDir: string = join(rootDir, "screenshots");
-const vendorPath: string = join(rootDir, "vendor", "makefun-game.ts");
-const outputDir: string = resolve(
-  process.env.MAKEFUN_OUTPUT_DIR ?? join(rootDir, "out"),
-);
+const outputDir: string = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
 
-const SCREENSHOT_CAPTIONS: Record<string, string> = {
-  "01-aiming.jpg":
-    "Aiming a draw in End 2: top-down sheet, house rings, both teams' stones, aim preview, power/curl meters, hammer badge and score.",
-  "02-sweeping.jpg":
-    "Sweeping a sliding stone: brush and sweeping trail on the ice, friction reduction banner, stones in the house, End 2 score and hammer.",
-  "03-end-scoring.jpg":
-    "End 3 scoring: counting stones marked +1, end result panel, per-end score table, hammer passing to the AI.",
-  "04-final-hammer.jpg":
-    "Final end tied 4-4: last hammer stone, crowded house, takeout-weight power meter, sweeping trail from the previous shot.",
+// The caps this competition's gate enforces (RULES.txt, "The gate" and
+// "The dossier"): dossier text at most 160 KiB; 3 or 4 screenshots, each
+// at most 256 KiB; game/ at most 993 files and directories and 48 MiB in
+// all, every path under it at most 1000 bytes. Passing them to
+// buildDossier makes a local run refuse exactly what the gate would.
+const CAPS: DossierCaps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
 };
 
-function requirePath(path: string, what: string): void {
+function requireDir(name: string): string {
+  const path: string = join(rootDir, name);
   if (!existsSync(path)) {
-    throw new Error(`Missing ${what}: ${path}`);
+    throw new Error(`House Call Curling: ${name}/ is missing beside main.ts`);
   }
-}
-
-function listScreenshots(): ScreenshotEntry[] {
-  return readdirSync(screenshotsDir)
-    .filter((name: string) => /\.(png|jpe?g|webp)$/i.test(name))
-    .sort()
-    .map((name: string) => ({
-      file: `screenshots/${name}`,
-      caption: SCREENSHOT_CAPTIONS[name] ?? "House Call Curling gameplay.",
-    }));
-}
-
-// Build the submission dossier. Adjust this function to the make.fun kit
-// contract once vendor/makefun-game.ts has been copied in verbatim.
-function buildDossier(screenshots: ScreenshotEntry[]): Dossier {
-  const vendorPresent: boolean = existsSync(vendorPath);
-  return {
-    title: "House Call Curling",
-    slug: "house-call-curling",
-    description:
-      "An original top-down curling game for the desktop browser. " +
-      "Aim with the mouse, charge your throw, bend the stone with curl, " +
-      "and sweep the ice to hold the line across four ends against an AI " +
-      "opponent that draws, guards, and plays takeouts. Real friction, " +
-      "late-breaking curl, stone collisions, hog-line and back-line rules, " +
-      "closest-to-the-button scoring, and a hammer that changes hands. " +
-      "Fully offline static files: no network requests, no external assets, " +
-      "procedural WebAudio sound.",
-    how_to_play: [
-      "Move the mouse (or Arrow Up/Down) to aim; the dotted line previews the shot.",
-      "Set curl with A/D or the mouse wheel — the stone breaks sideways as it slows.",
-      "Hold the mouse button or Space to charge power, release to throw (or W/S + Enter).",
-      "While your stone slides, hold Space or the mouse button to sweep: friction drops 38% and the stone runs farther and straighter.",
-      "Only the team closest to the button scores, one point per counting stone. The hammer team throws last; scoring gives the hammer away.",
-      "Out-score the AI over 4 ends. P pauses, H shows help, M mutes, R restarts.",
-    ],
-    features: [
-      "Top-down ice sheet with house rings, hack, hog lines, tee line and back line",
-      "Aim preview with power meter (house-weight zone) and curl/spin control",
-      "Friction, late-breaking curl and near-elastic stone collision physics",
-      "Sweeping with animated brush, ice spray and a fading polished trail",
-      "AI opponent that draws to the button, plays takeouts and sweeps light stones",
-      "4 ends, 4 stones per team per end, closest-stone scoring, hammer indicator and per-end score table",
-      "Hog-line violation and out-of-play (back line / side) stone removal",
-      "Pause, help overlay, restart, and procedural WebAudio sound with mute",
-      "Single static HTML file; runs offline from file:// with zero network requests",
-    ],
-    controls: {
-      aim: "Mouse move or Arrow Up/Down",
-      curl: "A/D, Arrow Left/Right, or mouse wheel",
-      throw: "Hold and release mouse button or Space; or W/S to set power and Enter to throw",
-      sweep: "Hold Space or mouse button while your stone slides",
-      pause: "P or Esc",
-      help: "H",
-      mute: "M",
-      restart: "R",
-    },
-    entry: "game/index.html",
-    screenshots,
-    offline: true,
-    network_requests: false,
-    external_assets: false,
-    license: "MIT",
-    vendor: {
-      path: "vendor/makefun-game.ts",
-      present: vendorPresent,
-      status: vendorPresent ? "present" : "pending",
-      note: vendorPresent
-        ? "vendor/makefun-game.ts is present. Verify buildDossier() against the kit contract before submitting."
-        : "vendor/makefun-game.ts is not present yet. Copy it verbatim from the official make.fun kit, then adjust buildDossier() to the kit contract before submitting. Do not hand-write a substitute.",
-    },
-  };
+  return path;
 }
 
 function main(): void {
-  requirePath(join(gameDir, "index.html"), "game entry (game/index.html)");
-  requirePath(screenshotsDir, "screenshots directory");
-
-  const screenshots: ScreenshotEntry[] = listScreenshots();
-  if (screenshots.length === 0) {
-    throw new Error(`No screenshots found in ${screenshotsDir}`);
+  const gameDir: string = requireDir("game");
+  const screenshotsDir: string = requireDir("screenshots");
+  if (!existsSync(join(gameDir, "index.html"))) {
+    throw new Error("House Call Curling: game/index.html is missing");
   }
 
   mkdirSync(outputDir, { recursive: true });
@@ -159,26 +61,25 @@ function main(): void {
     recursive: true,
     force: true,
   });
-  for (const extra of ["README.md", "LICENSE"]) {
-    const src: string = join(rootDir, extra);
-    if (existsSync(src)) cpSync(src, join(outputDir, extra), { force: true });
-  }
 
-  const dossier: Dossier = buildDossier(screenshots);
-  const dossierPath: string = join(outputDir, "dossier.json");
-  writeFileSync(dossierPath, JSON.stringify(dossier, null, 2) + "\n", "utf8");
+  let dossier: Uint8Array;
+  try {
+    dossier = buildDossier(outputDir, CAPS);
+  } catch (err) {
+    if (err instanceof DossierError) {
+      console.error(`House Call Curling: no dossier.json written: ${err.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    throw err;
+  }
+  writeFileSync(join(outputDir, "dossier.json"), dossier);
 
   console.log(`House Call Curling — packaged to ${outputDir}`);
   console.log(`  game/         -> ${join(outputDir, "game")}`);
+  console.log(`  screenshots/  -> ${join(outputDir, "screenshots")}`);
   console.log(
-    `  screenshots/  -> ${join(outputDir, "screenshots")} (${screenshots.length} files)`,
-  );
-  console.log(`  dossier.json  -> ${dossierPath}`);
-  console.log(
-    `  vendor/makefun-game.ts: ${dossier.vendor.status}` +
-      (dossier.vendor.present
-        ? ""
-        : " (copy verbatim from the make.fun kit before submitting)"),
+    `  dossier.json  -> ${join(outputDir, "dossier.json")} (${dossier.length} bytes)`,
   );
 }
 
